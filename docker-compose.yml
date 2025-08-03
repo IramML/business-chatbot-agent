@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  mariadb:
+    image: mariadb:10.6
+    container_name: business_chatbot_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: business_chatbot
+      MYSQL_USER: chatbot_user
+      MYSQL_PASSWORD: ChangeMe123!
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./setup_business_chatbot.sql:/docker-entrypoint-initdb.d/setup_business_chatbot.sql:ro
+
+volumes:
+  db_data:

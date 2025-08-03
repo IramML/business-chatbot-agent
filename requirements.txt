@@ -1,0 +1,10 @@
+fastapi
+python-dotenv
+uvicorn
+langchain
+langchain-openai
+langchain-community
+langgraph
+pymysql
+sqlalchemy==2.*
+fuzzysearch
