@@ -8,3 +8,4 @@ langgraph
 pymysql
 sqlalchemy==2.*
 fuzzysearch
+pytest

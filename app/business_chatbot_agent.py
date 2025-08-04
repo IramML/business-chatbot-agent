@@ -1,4 +1,3 @@
-
 import os
 from typing import List, Dict, Any, Optional
 
@@ -6,14 +5,19 @@ from langchain_openai import ChatOpenAI
 from langchain.agents import AgentExecutor, create_react_agent
 from langchain_core.prompts import PromptTemplate
 
+from app.products import get_all_product_tools
+from app.business_hours import get_all_business_tools
+
 class BusinessChatbotAgent:
-    def __init__(self, ) -> None:
+    def __init__(self) -> None:
         llm = ChatOpenAI(model_name="gpt-4o-mini", temperature=0)
         prompt_template = self._get_agent_prompt()
         prompt = PromptTemplate.from_template(prompt_template)
 
-        self.tools = [
-        ]
+        self.tools = []
+        self.tools.extend(get_all_product_tools())
+        self.tools.extend(get_all_business_tools())
+        
         agent = create_react_agent(llm=llm, tools=self.tools, prompt=prompt)
 
         self.executor = AgentExecutor(
@@ -29,37 +33,36 @@ class BusinessChatbotAgent:
         with open(template_path, "r", encoding="utf-8") as f:
             raw_template = f.read()
         return raw_template
-
-    def invoke(self, user_input: str,
-               chat_history: Optional[List[Dict[str, str]]] = None) -> Dict[str, Any]:
-        """Talk to the agent and keep the DB conversation row in sync."""
     
-
+    def invoke(self, user_input: str, chat_history: Optional[List[Dict[str, str]]] = None) -> str:
+        """Process user input and return agent response."""
+        
         payload = {
             "input": user_input,
             "chat_history": chat_history or []
         }
 
         result = self.executor.invoke(payload)
-        assistant_reply = result["output"]
-
-        return assistant_reply
+        return result["output"]
 
 if __name__ == "__main__":
     from dotenv import load_dotenv
 
-    load_dotenv()        
+    load_dotenv()
 
     agent = BusinessChatbotAgent()
-    first_user_message = "Hi! Are you open today?"
-    first_agent_reply = agent.invoke(first_user_message)
     
-    print(first_agent_reply)
+    # First message
+    first_user_message = "Hi! Are you open today?"
+    first_response = agent.invoke(first_user_message)
+    print(f"Response: {first_response}")
 
+    # Second message with history
     second_user_message = "Great. I'd like two speciality coffees please."
-    follow_up = agent.invoke(
-        second_user_message,
-        [first_user_message, first_agent_reply]
-    )
-
-    print(follow_up)
+    chat_history = [
+        {"role": "user", "content": first_user_message}, 
+        {"role": "assistant", "content": first_response}
+    ]
+    
+    second_response = agent.invoke(second_user_message, chat_history)
+    print(f"Response: {second_response}")

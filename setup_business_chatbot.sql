@@ -51,6 +51,3 @@ INSERT INTO business_hours (weekday, open_time, close_time, is_closed) VALUES
   (5,'10:00','14:00',0),
   (6,'00:00','00:00',1);
 
-INSERT INTO conversations (escalated, notes) VALUES
-  (0,'Inquiry about product availability'),
-  (1,'Customer requests return, escalate to support');
